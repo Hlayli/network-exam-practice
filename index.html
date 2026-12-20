@@ -71,7 +71,7 @@ function saveReading(){
  document.querySelector('#theory').setAttribute('aria-pressed',reader.mode==='theory')
 }
 function openTopic(i,opened=false){
- Object.assign(reader,{i,j:-1,opened,selected:null,mode:'theory'})
+ Object.assign(reader,{i,j:-1,retry:false,opened,selected:null,mode:'theory'})
  render()
 }
 function drill(j){
@@ -97,7 +97,8 @@ function lessonList(i){
 }
 function stepForward(){
  const {i,j}=reader
- if(j+1<parts[i].length)return drill(j+1)
+ if(!reader.retry&&j+1<parts[i].length)return drill(j+1)
+ reader.retry=true
  const missed=parts[i].findIndex((_,k)=>!reader.known.includes(i+'-'+k))
  if(missed>=0)return drill(missed)
  openTopic(i,true)
@@ -125,7 +126,7 @@ function reading(){
   }).join('')
   body=`<h2>${items[j][0]}</h2><p class=muted>Выбери ответ, который точнее всего отвечает на вопрос.</p>${choices}
   ${done?`<div class=hint role=status>${selected===j?'<b>Верно</b>':'<b class=red>Этот вариант отвечает на другой вопрос</b>'+items[selected][0]}</div>
-  <button class=primary id=continue onclick="stepForward()">${j+1<items.length?'Дальше':finished?'К ответу целиком':'Повторить ошибки'}</button>`:''}
+  <button class=primary id=continue onclick="stepForward()">${reader.retry?(finished?'К ответу целиком':'Повторить ошибки'):j+1<items.length?'Дальше':finished?'К ответу целиком':'Повторить ошибки'}</button>`:''}
   <details><summary>Полный ответ по теме №${i+1}</summary><p>${topics[i]}</p>${full(i)}</details>
   <button class=back onclick="openTopic(${i})">К списку вопросов</button>`
  }
